@@ -1,14 +1,5 @@
 from django.db import models
 from django.contrib.auth.models import User
-
-class Usuario(models.Model):
-    id_usuario = models.AutoField(primary_key=True)
-    nome_usuario = models.CharField(max_length=255)
-    email = models.EmailField(unique=True)
-    senha = models.CharField(max_length=100)
-    
-    def __str__(self):
-        return self.nome_usuario
     
 class Historico(models.Model):
     usuario = models.ForeignKey(User, on_delete=models.CASCADE)
