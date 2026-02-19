@@ -68,7 +68,7 @@
                                         <i class="bi bi-cash-coin"></i>
                                         Valor Inicial (R$):
                                     </label>
-                                    <input type="number" id="valor_inicial" name="valor_inicial" class="form-control mb-3" placeholder="Ex: 1000.00" step="0.01" value="{{ valor_inicial|default_if_none:'' }}" required>
+                                    <input type="number" id="valor_inicial" name="valor_inicial" class="form-control mb-3" placeholder="Ex: 1000.00" step="0.01" value="{{ valor_inicial|default_if_none:'' }}" required min="0">
 
                                     <!-- Valor Mensal -->
                                     <label for="valor_mensal">
@@ -209,7 +209,7 @@
                             },
                             {
                                 label: 'Total em Juros',
-                                data: {{ juros_total|safe }},
+                                data: {{ valores_finais|safe }},
                                 borderWidth: 3,
                                 tension: 0.3
                             }
@@ -217,6 +217,27 @@
                     },
                     options: {
                         responsive: true,
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.datasetIndex === 1) {
+                                            const investido = {{ investido|safe }};
+                                            const valorJuros = context.parsed.y - investido[context.dataIndex];
+
+                                            label += 'R$ ' + valorJuros.toFixed(2);
+                                        } else {
+                                            label += 'R$ ' + context.parsed.y.toFixed(2);
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        },
                         scales: {
                             x: {
                                 title: {

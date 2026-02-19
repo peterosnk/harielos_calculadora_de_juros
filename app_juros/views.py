@@ -68,23 +68,11 @@ def juros_compostos(request):
         request.GET.get('taxa'),
         request.GET.get('periodo')
     ]):
-        try:
-            valor_inicial = float(request.GET.get('valor_inicial', 0))
-        except (TypeError, ValueError):
-            valor_inicial = 0
-        try:
-            valor_mensal = float(request.GET.get('valor_mensal', 0))
-        except (TypeError, ValueError):
-            valor_mensal = 0
+        valor_inicial = float(request.GET.get('valor_inicial', 0))
+        valor_mensal = float(request.GET.get('valor_mensal', 0))
         taxa_input = request.GET.get('taxa', '0').replace(',', '.')
-        try:
-            taxa = float(taxa_input) / 100
-        except (TypeError, ValueError):
-            taxa = 0
-        try:
-            periodo_digitado = int(request.GET.get('periodo', 0))
-        except (TypeError, ValueError):
-            periodo_digitado = 0
+        taxa = float(taxa_input) / 100
+        periodo_digitado = int(request.GET.get('periodo', 0))
         tipo_periodo = request.GET.get('tipo_periodo', 'meses')
         tipo_taxa = request.GET.get('tipo_taxa', 'mensal')
 
@@ -210,6 +198,7 @@ def juros_compostos(request):
                 'total_acumulado': round(total_acumulado, 2)
             })
 
+    valores_finais = [item['total_juros'] + item['total_investido'] for item in tabela if 'total_juros' in item and item['total_juros'] is not None]
 
     return render(request, 'usuarios/home.html', {
         'valor_final': number_format(valor_final, decimal_pos=2, use_l10n=True) if valor_final is not None else None,
@@ -224,5 +213,6 @@ def juros_compostos(request):
         'tabela': tabela,
         'meses': [item['mes'] for item in tabela],
         'investido': [item['total_investido'] for item in tabela],
-        'juros_total': [item['total_juros'] for item in tabela]
+        'juros_total': [item['total_juros'] for item in tabela],
+        'valores_finais': valores_finais
     })
